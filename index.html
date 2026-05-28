@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculadora · Independientes Colombia 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --primary: #f59e0b;
+      --primary-dark: #d97706;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --green: #10b981;
+      --red: #ef4444;
+      --blue: #3b82f6;
+      --shadow: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.06);
+      --shadow-md: 0 4px 6px -1px rgba(0,0,0,.08), 0 2px 4px -1px rgba(0,0,0,.06);
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 0 0 3rem;
+    }
+
+    /* ── Header ── */
+    .header {
+      background: var(--text);
+      color: #fff;
+      padding: 1.5rem 2rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .header-flag {
+      display: flex;
+      height: 36px;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .header-flag span {
+      display: block;
+      width: 14px;
+    }
+    .flag-y { background: #fcd116; }
+    .flag-b { background: #003087; }
+    .flag-r { background: #ce1126; }
+    .header h1 { font-size: 1.15rem; font-weight: 700; letter-spacing: -.02em; }
+    .header p  { font-size: .8rem; color: #94a3b8; margin-top: .15rem; }
+
+    /* ── Layout ── */
+    .layout {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 2rem 1rem;
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      gap: 1.5rem;
+      align-items: start;
+    }
+    @media (max-width: 860px) {
+      .layout { grid-template-columns: 1fr; }
+      .results-col { order: -1; }
+    }
+
+    /* ── Cards ── */
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 1rem;
+    }
+    .card:last-child { margin-bottom: 0; }
+    .card-title {
+      font-size: .7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--muted);
+      margin-bottom: 1rem;
+    }
+
+    /* ── Form elements ── */
+    .field { margin-bottom: 1rem; }
+    .field:last-child { margin-bottom: 0; }
+    label {
+      display: block;
+      font-size: .82rem;
+      font-weight: 500;
+      color: var(--text);
+      margin-bottom: .35rem;
+    }
+    .label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: .35rem;
+    }
+    .hint {
+      font-size: .72rem;
+      color: var(--muted);
+      margin-top: .25rem;
+    }
+
+    input[type="text"], input[type="number"], select {
+      width: 100%;
+      padding: .55rem .75rem;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: .9rem;
+      font-family: inherit;
+      color: var(--text);
+      background: #fff;
+      transition: border-color .15s;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--primary); }
+
+    .input-prefix {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .input-prefix span {
+      position: absolute;
+      left: .75rem;
+      font-size: .85rem;
+      color: var(--muted);
+      pointer-events: none;
+    }
+    .input-prefix input { padding-left: 2rem; }
+
+    /* ── Toggle ── */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: .65rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .toggle-row:last-child { border-bottom: none; }
+    .toggle-label {
+      display: flex;
+      flex-direction: column;
+      gap: .15rem;
+    }
+    .toggle-label strong { font-size: .85rem; font-weight: 600; }
+    .toggle-label small  { font-size: .72rem; color: var(--muted); }
+
+    .switch {
+      position: relative;
+      width: 42px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .switch-track {
+      position: absolute;
+      inset: 0;
+      background: #cbd5e1;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background .2s;
+    }
+    .switch-track::after {
+      content: '';
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      left: 3px;
+      top: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: transform .2s;
+      box-shadow: 0 1px 3px rgba(0,0,0,.2);
+    }
+    .switch input:checked + .switch-track { background: var(--primary); }
+    .switch input:checked + .switch-track::after { transform: translateX(18px); }
+
+    /* ── Collapsible ── */
+    .collapsible-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: .82rem;
+      font-weight: 600;
+      color: var(--text);
+      padding: .65rem 0;
+    }
+    .collapsible-btn .arrow {
+      width: 20px;
+      height: 20px;
+      background: var(--bg);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: .65rem;
+      transition: transform .2s;
+      color: var(--muted);
+    }
+    .collapsible-btn.open .arrow { transform: rotate(180deg); }
+    .collapsible-content { display: none; padding-top: .5rem; }
+    .collapsible-content.open { display: block; }
+
+    /* ── Art 383 badge ── */
+    .art383-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: .35rem;
+      background: #fef3c7;
+      color: #92400e;
+      border-radius: 6px;
+      padding: .25rem .6rem;
+      font-size: .72rem;
+      font-weight: 600;
+    }
+
+    /* ── Warning box ── */
+    .warning {
+      background: #fef9c3;
+      border-left: 3px solid #f59e0b;
+      border-radius: 0 6px 6px 0;
+      padding: .6rem .75rem;
+      font-size: .75rem;
+      color: #78350f;
+      margin-top: .75rem;
+      display: none;
+    }
+    .warning.visible { display: block; }
+
+    /* ── Results ── */
+    .results-col { position: sticky; top: 1.5rem; }
+
+    .result-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: .45rem 0;
+      border-bottom: 1px solid var(--border);
+      font-size: .85rem;
+    }
+    .result-row:last-child { border-bottom: none; }
+    .result-row .label { color: var(--muted); }
+    .result-row .value { font-weight: 600; }
+    .result-row.deduction .value { color: var(--red); }
+    .result-row.income    .value { color: var(--text); }
+    .result-row.subtotal  { background: var(--bg); border-radius: 8px; padding: .5rem .75rem; margin: .5rem 0; border-bottom: none; }
+    .result-row.subtotal .label { font-weight: 600; color: var(--text); font-size: .88rem; }
+    .result-row.subtotal .value { font-size: .88rem; }
+
+    .neto-card {
+      background: var(--text);
+      color: #fff;
+      border-radius: 12px;
+      padding: 1.25rem 1.5rem;
+      margin-top: 1rem;
+      text-align: center;
+    }
+    .neto-card .neto-label { font-size: .75rem; color: #94a3b8; text-transform: uppercase; letter-spacing: .08em; }
+    .neto-card .neto-value { font-size: 2rem; font-weight: 700; color: var(--primary); line-height: 1.2; margin: .35rem 0; }
+    .neto-card .neto-annual { font-size: .8rem; color: #94a3b8; }
+
+    .info-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: .3rem;
+      background: #f0fdf4;
+      color: #166534;
+      border-radius: 6px;
+      padding: .2rem .5rem;
+      font-size: .72rem;
+      font-weight: 600;
+      margin-top: .5rem;
+    }
+
+    .medicina-note {
+      background: #eff6ff;
+      border-left: 3px solid var(--blue);
+      border-radius: 0 6px 6px 0;
+      padding: .6rem .75rem;
+      font-size: .75rem;
+      color: #1e40af;
+      margin-top: .75rem;
+      display: none;
+    }
+    .medicina-note.visible { display: block; }
+
+    /* ── Footer ── */
+    footer {
+      text-align: center;
+      margin-top: 2rem;
+      font-size: .75rem;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    /* ── Sub-indented items ── */
+    .result-row.sub .label { padding-left: 1rem; font-size: .8rem; }
+    .result-row.sub .value { font-size: .8rem; }
+
+    /* ── IBC info ── */
+    .ibc-info {
+      background: var(--bg);
+      border-radius: 8px;
+      padding: .6rem .75rem;
+      font-size: .75rem;
+      color: var(--muted);
+      margin-bottom: .5rem;
+    }
+    .ibc-info strong { color: var(--text); }
+
+    /* ── Divider ── */
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: .75rem 0;
+    }
+
+    /* ── Disabled field ── */
+    .field-disabled { opacity: .4; pointer-events: none; }
+  </style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-flag" aria-hidden="true">
+    <span class="flag-y"></span>
+    <span class="flag-y"></span>
+    <span class="flag-b"></span>
+    <span class="flag-r"></span>
+  </div>
+  <div>
+    <h1>Calculadora de Neto · Independientes</h1>
+    <p>Prestación de Servicios / Honorarios · Colombia 2026</p>
+  </div>
+</header>
+
+<div class="layout">
+
+  <!-- ════════════════ LEFT: Inputs ════════════════ -->
+  <div class="inputs-col">
+
+    <!-- INGRESOS -->
+    <div class="card">
+      <div class="card-title">Ingresos</div>
+
+      <div class="field">
+        <label for="ingreso">Honorarios mensuales</label>
+        <div class="input-prefix">
+          <span>$</span>
+          <input type="text" id="ingreso" placeholder="1.750.905" value="1.750.905" inputmode="numeric" />
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="toggle-row">
+          <div class="toggle-label">
+            <strong>Auxilio de transporte</strong>
+            <small>Agregar al ingreso ($249.095 / mes)</small>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="auxilio" />
+            <span class="switch-track"></span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- RETENCIÓN -->
+    <div class="card">
+      <div class="card-title">Retención en la Fuente</div>
+
+      <div class="field">
+        <div class="toggle-row">
+          <div class="toggle-label">
+            <strong>Soy declarante de renta</strong>
+            <small>Tarifa 11% (declarante) · 10% (no declarante)</small>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="declarante" checked />
+            <span class="switch-track"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="toggle-row">
+          <div class="toggle-label">
+            <strong>Aplicar Artículo 383 ET</strong>
+            <small>Tabla progresiva · primeros 95 UVT al 0%</small>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="art383" />
+            <span class="switch-track"></span>
+          </label>
+        </div>
+        <div class="warning" id="art383Warning">
+          ⚠️ Requiere solicitud escrita al pagador. No todos los clientes aceptan.
+          Consultá con tu contador antes de solicitarlo.
+        </div>
+      </div>
+
+      <div id="exencion25Field" class="field field-disabled">
+        <div class="toggle-row">
+          <div class="toggle-label">
+            <strong>Aplicar exención del 25% laboral</strong>
+            <small>Art. 206 ET · Máx 65.8 UVT/mes · Interpretación discutida para independientes</small>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="exencion25" />
+            <span class="switch-track"></span>
+          </label>
+        </div>
+        <div class="warning visible" id="exencion25Warning" style="display:none">
+          ⚠️ La aplicación del 25% exento para independientes que solicitan Art. 383
+          es discutida. Podría generar glosas de la DIAN. Usá este campo solo si tu
+          contador lo aprueba explícitamente.
+        </div>
+      </div>
+    </div>
+
+    <!-- SEGURIDAD SOCIAL -->
+    <div class="card">
+      <div class="card-title">Seguridad Social (Independiente)</div>
+
+      <div class="ibc-info">
+        IBC = 40% del ingreso bruto · Mínimo 1 SMMLV ($1.750.905)
+        <br/>
+        <strong id="ibcDisplay">IBC calculado: $2.800.000</strong>
+      </div>
+
+      <div class="field">
+        <div class="toggle-row">
+          <div class="toggle-label">
+            <strong>ARL</strong>
+            <small>Generalmente la paga el contratante</small>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="arl" />
+            <span class="switch-track"></span>
+          </label>
+        </div>
+        <div id="arlClassField" style="display:none; margin-top:.65rem;">
+          <label for="arlClass" style="font-size:.8rem;">Clase de riesgo</label>
+          <select id="arlClass" style="margin-top:.3rem;">
+            <option value="0.00522">Clase I · 0.522% — Riesgo mínimo (oficina, admin, financiero)</option>
+            <option value="0.01044">Clase II · 1.044% — Riesgo bajo (comercio, manufactura ligera)</option>
+            <option value="0.02436">Clase III · 2.436% — Riesgo medio (industria, algunos servicios)</option>
+            <option value="0.04350">Clase IV · 4.350% — Riesgo alto (construcción, minería)</option>
+            <option value="0.06960">Clase V · 6.960% — Riesgo máximo (petróleo, explosivos)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- DEDUCCIONES ADICIONALES (collapsible) -->
+    <div class="card">
+      <button class="collapsible-btn" id="addBtn" type="button">
+        Deducciones &amp; Descuentos adicionales
+        <span class="arrow">▼</span>
+      </button>
+      <div class="collapsible-content" id="addContent">
+
+        <div class="divider"></div>
+
+        <div class="field">
+          <label for="medic">Medicina prepagada (máx. 16 UVT = $837.984/mes)</label>
+          <div class="input-prefix">
+            <span>$</span>
+            <input type="text" id="medic" placeholder="423.477" />
+          </div>
+          <p class="hint">Reduce la base en Art. 383 y genera deducción en renta anual.</p>
+        </div>
+
+        <div class="field">
+          <label for="vivienda">Intereses crédito de vivienda (máx. 100 UVT/año)</label>
+          <div class="input-prefix">
+            <span>$</span>
+            <input type="text" id="vivienda" placeholder="0" />
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="toggle-row">
+            <div class="toggle-label">
+              <strong>Tengo dependientes</strong>
+              <small>10% del ingreso · Máx 32 UVT/mes · Requiere certificación</small>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="dependientes" />
+              <span class="switch-track"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="afc">Aportes AFC + Pensión voluntaria</label>
+          <div class="input-prefix">
+            <span>$</span>
+            <input type="text" id="afc" placeholder="0" />
+          </div>
+          <p class="hint">Máx 30% del ingreso (exento renta). Reduce base Art. 383.</p>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="field">
+          <div class="toggle-row">
+            <div class="toggle-label">
+              <strong>4 × 1000 (GMF)</strong>
+              <small>0.4% · Aplica al mover dinero entre cuentas</small>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="gmf" checked />
+              <span class="switch-track"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="toggle-row">
+            <div class="toggle-label">
+              <strong>ReteICA</strong>
+              <small>Lo retiene el cliente si es agente retenedor</small>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="ica" />
+              <span class="switch-track"></span>
+            </label>
+          </div>
+          <div id="icaRateField" style="display:none; margin-top:.65rem;">
+            <label for="icaRate" style="font-size:.8rem;">Tarifa según tu CIIU y municipio (‰)</label>
+            <div style="display:flex; align-items:center; gap:.5rem; margin-top:.3rem;">
+              <input type="text" id="icaRate" value="2" style="width:80px;" inputmode="decimal" />
+              <span style="font-size:.8rem; color:var(--muted);">‰ = <strong id="icaRatePct">0,20%</strong></span>
+            </div>
+            <p class="hint">Medellín servicios: ~2‰ · Consultá la tarifa exacta de tu municipio según tu código CIIU.</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ════════════════ RIGHT: Results ════════════════ -->
+  <div class="results-col">
+
+    <div class="card">
+      <div class="card-title">Desglose mensual</div>
+
+      <div class="result-row income">
+        <span class="label">Honorarios brutos</span>
+        <span class="value" id="r-ingreso">$7.000.000</span>
+      </div>
+      <div class="result-row income sub" id="r-auxilio-row" style="display:none">
+        <span class="label">+ Auxilio de transporte</span>
+        <span class="value" id="r-auxilio">$0</span>
+      </div>
+
+      <div class="divider"></div>
+      <div style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);padding:.35rem 0 .2rem">Seguridad Social</div>
+
+      <div class="result-row deduction sub">
+        <span class="label">Salud (12.5% del IBC)</span>
+        <span class="value" id="r-salud">−$350.000</span>
+      </div>
+      <div class="result-row deduction sub">
+        <span class="label">Pensión (16% del IBC)</span>
+        <span class="value" id="r-pension">−$448.000</span>
+      </div>
+      <div class="result-row deduction sub" id="r-arl-row" style="display:none">
+        <span class="label" id="r-arl-label">ARL</span>
+        <span class="value" id="r-arl">−$0</span>
+      </div>
+
+      <div class="divider"></div>
+      <div style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);padding:.35rem 0 .2rem">Retención &amp; Descuentos</div>
+
+      <div class="result-row sub">
+        <span class="label" id="r-ret-label">Retención honorarios (11%)</span>
+        <span class="value deduction" id="r-retencion" style="color:var(--red)">−$770.000</span>
+      </div>
+      <div class="result-row deduction sub" id="r-gmf-row">
+        <span class="label">4 × 1000 (GMF)</span>
+        <span class="value" id="r-gmf">−$28.000</span>
+      </div>
+      <div class="result-row deduction sub" id="r-ica-row">
+        <span class="label" id="r-ica-label">ReteICA</span>
+        <span class="value" id="r-ica">−$0</span>
+      </div>
+
+    </div>
+
+    <div class="neto-card">
+      <div class="neto-label">Neto mensual estimado</div>
+      <div class="neto-value" id="r-neto">$5.390.000</div>
+      <div class="neto-annual" id="r-neto-annual">≈ $64.680.000 / año</div>
+    </div>
+
+    <div class="card" style="margin-top:1rem">
+      <div class="card-title">Resumen de cálculo</div>
+      <div class="result-row subtotal">
+        <span class="label">IBC (base SS)</span>
+        <span class="value" id="r-ibc">$2.800.000</span>
+      </div>
+      <div class="result-row subtotal" id="r-base-row">
+        <span class="label">Base gravable retención</span>
+        <span class="value" id="r-base">$7.000.000</span>
+      </div>
+      <div class="result-row subtotal">
+        <span class="label">Total deducciones</span>
+        <span class="value" style="color:var(--red)" id="r-total-ded">−$1.610.000</span>
+      </div>
+    </div>
+
+    <div class="medicina-note" id="medicinaNota">
+      <strong>Deducción anual medicina prepagada</strong><br/>
+      Valor anual: <strong id="r-medic-anual">$0</strong> — reducirá tu base gravable en la
+      Declaración de Renta. Ahorro fiscal estimado según tu bracket de renta.
+    </div>
+
+    <footer>
+      UVT 2026: $52.374 · SMMLV 2026: $1.750.905<br />
+      Decreto 379/2026 (IBC) · Decreto 1625/2016 (retención)<br />
+      <strong>Calculadora informativa.</strong> Consultá un contador para tu caso específico.
+    </footer>
+
+  </div>
+</div>
+
+<script>
+  const UVT  = 52374;
+  const SMMLV = 1750905;
+  const AUXILIO = 249095;
+
+  // ── Formatters ──────────────────────────────────────
+  function fmt(n) {
+    return '$' + Math.round(n).toLocaleString('es-CO');
+  }
+  function fmtDed(n) {
+    return '−$' + Math.round(n).toLocaleString('es-CO');
+  }
+  function parseVal(id) {
+    const raw = document.getElementById(id).value.replace(/\./g, '').replace(',', '.');
+    return parseFloat(raw) || 0;
+  }
+
+  // ── Art. 383 progressive table ─────────────────────
+  // Returns retención in UVT
+  function art383(baseUVT) {
+    if (baseUVT <= 0)    return 0;
+    if (baseUVT <= 95)   return 0;
+    if (baseUVT <= 150)  return (baseUVT - 95)   * 0.19;
+    if (baseUVT <= 360)  return (baseUVT - 150)  * 0.28 + 10.45;
+    if (baseUVT <= 640)  return (baseUVT - 360)  * 0.33 + 69.05;
+    if (baseUVT <= 945)  return (baseUVT - 640)  * 0.35 + 161.45;
+    if (baseUVT <= 2300) return (baseUVT - 945)  * 0.37 + 268.20;
+    return               (baseUVT - 2300) * 0.39 + 769.25;
+  }
+
+  // ── Main calculation ───────────────────────────────
+  function calcular() {
+    const ingreso     = parseVal('ingreso');
+    const esDecl      = document.getElementById('declarante').checked;
+    const useArt383   = document.getElementById('art383').checked;
+    const use25       = document.getElementById('exencion25').checked;
+    const useAuxilio  = document.getElementById('auxilio').checked;
+    const useARL      = document.getElementById('arl').checked;
+    const useGMF      = document.getElementById('gmf').checked;
+    const useICA      = document.getElementById('ica').checked;
+    const medicVal    = parseVal('medic');
+    const vivVal      = parseVal('vivienda');
+    const useDep      = document.getElementById('dependientes').checked;
+    const afcVal      = parseVal('afc');
+
+    const auxilioInc  = useAuxilio ? AUXILIO : 0;
+    const totalIngreso = ingreso + auxilioInc;
+
+    // ── IBC ──
+    const ibcCalc = ingreso * 0.40;
+    const ibc     = Math.max(ibcCalc, SMMLV);
+    const salud   = ibc * 0.125;
+    const pension = ibc * 0.16;
+    const arlRate = parseFloat(document.getElementById('arlClass').value) || 0.00522;
+    const arlVal  = useARL ? ibc * arlRate : 0;
+    const totalSS = salud + pension + arlVal;
+
+    // ── Retención ──
+    let retencion  = 0;
+    let baseGrav   = 0;
+    let retLabel   = '';
+
+    if (useArt383) {
+      let base = ingreso - salud - pension;
+
+      // Medicina prepagada: max 16 UVT/month
+      const medicMax  = 16 * UVT;
+      const medicDed  = Math.min(medicVal, medicMax);
+      base -= medicDed;
+
+      // Intereses vivienda: max 100 UVT/year ÷ 12
+      const vivMax = (100 / 12) * UVT;
+      const vivDed = Math.min(vivVal, vivMax);
+      base -= vivDed;
+
+      // Dependientes: 10% ingreso, max 32 UVT/month
+      if (useDep) {
+        const depMax = 32 * UVT;
+        const depDed = Math.min(ingreso * 0.10, depMax);
+        base -= depDed;
+      }
+
+      // AFC + Pensión voluntaria: max 30% ingreso
+      const afcDed = Math.min(afcVal, ingreso * 0.30);
+      base -= afcDed;
+
+      baseGrav = base;
+
+      // 25% exención laboral (controversial para independientes)
+      if (use25) {
+        const exenMax = (790 / 12) * UVT;
+        const exen    = Math.min(base * 0.25, exenMax);
+        base -= exen;
+      }
+
+      base = Math.max(base, 0);
+      const baseUVT = base / UVT;
+      retencion = art383(baseUVT) * UVT;
+
+      const bracket = baseUVT <= 95 ? '0%' :
+                      baseUVT <= 150 ? '19%' :
+                      baseUVT <= 360 ? '28%' :
+                      baseUVT <= 640 ? '33%' :
+                      baseUVT <= 945 ? '35%' :
+                      baseUVT <= 2300 ? '37%' : '39%';
+
+      retLabel = `Retención Art. 383 (${bracket} marginal)`;
+    } else {
+      const tarifa = esDecl ? 0.11 : 0.10;
+      retencion    = ingreso * tarifa;
+      baseGrav     = ingreso;
+      retLabel     = `Retención honorarios (${esDecl ? '11%' : '10%'})`;
+    }
+
+    const gmfVal   = useGMF ? ingreso * 0.004 : 0;
+    const icaRate  = (parseFloat(document.getElementById('icaRate').value.replace(',', '.')) || 0) / 1000;
+    const icaVal   = useICA ? ingreso * icaRate : 0;
+
+    const neto = totalIngreso - totalSS - retencion - gmfVal - icaVal;
+    const totalDed = totalSS + retencion + gmfVal + icaVal;
+
+    // ── Update DOM ──
+    document.getElementById('r-ingreso').textContent     = fmt(ingreso);
+    document.getElementById('r-salud').textContent       = fmtDed(salud);
+    document.getElementById('r-pension').textContent     = fmtDed(pension);
+    document.getElementById('r-retencion').textContent   = fmtDed(retencion);
+    document.getElementById('r-ret-label').textContent   = retLabel;
+    document.getElementById('r-gmf').textContent         = fmtDed(gmfVal);
+    document.getElementById('r-ica').textContent         = fmtDed(icaVal);
+    document.getElementById('r-neto').textContent        = fmt(neto);
+    document.getElementById('r-neto-annual').textContent = '≈ ' + fmt(neto * 12) + ' / año';
+    document.getElementById('r-ibc').textContent         = fmt(ibc);
+    document.getElementById('r-base').textContent        = fmt(baseGrav);
+    document.getElementById('r-total-ded').textContent   = fmtDed(totalDed);
+    document.getElementById('ibcDisplay').textContent    = 'IBC calculado: ' + fmt(ibc);
+
+    // ARL row
+    document.getElementById('r-arl-row').style.display = useARL ? '' : 'none';
+    document.getElementById('r-arl').textContent        = fmtDed(arlVal);
+    if (useARL) {
+      const arlSel = document.getElementById('arlClass');
+      const clase  = arlSel.options[arlSel.selectedIndex].text.split('·')[0].trim();
+      document.getElementById('r-arl-label').textContent = `ARL ${clase} (${(arlRate * 100).toFixed(3)}%)`;
+    }
+
+    // Auxilio row
+    document.getElementById('r-auxilio-row').style.display = useAuxilio ? '' : 'none';
+    document.getElementById('r-auxilio').textContent     = '+' + fmt(auxilioInc).replace('$', '$');
+
+    // GMF / ICA rows
+    document.getElementById('r-gmf-row').style.display  = useGMF ? '' : 'none';
+    document.getElementById('r-ica-row').style.display  = useICA ? '' : 'none';
+    if (useICA) {
+      const icaRateDisplay = parseFloat(document.getElementById('icaRate').value.replace(',', '.')) || 0;
+      document.getElementById('r-ica-label').textContent = `ReteICA (${icaRateDisplay}‰)`;
+    }
+
+    // Medicina nota
+    const medicNota = document.getElementById('medicinaNota');
+    if (medicVal > 0) {
+      medicNota.classList.add('visible');
+      document.getElementById('r-medic-anual').textContent = fmt(medicVal * 12);
+    } else {
+      medicNota.classList.remove('visible');
+    }
+  }
+
+  // ── Input formatting (dot thousands) ──────────────
+  function setupNumericInput(id) {
+    const el = document.getElementById(id);
+    el.addEventListener('input', () => {
+      const raw = el.value.replace(/\D/g, '');
+      el.value  = raw ? Number(raw).toLocaleString('es-CO') : '';
+      calcular();
+    });
+  }
+
+  // ── Toggle: Art. 383 dependencies ─────────────────
+  document.getElementById('art383').addEventListener('change', function () {
+    const field  = document.getElementById('exencion25Field');
+    const warn   = document.getElementById('art383Warning');
+    const isOn   = this.checked;
+    field.classList.toggle('field-disabled', !isOn);
+    warn.classList.toggle('visible', isOn);
+    if (!isOn) document.getElementById('exencion25').checked = false;
+    calcular();
+  });
+
+  document.getElementById('exencion25').addEventListener('change', function () {
+    const warn = document.getElementById('exencion25Warning');
+    warn.style.display = this.checked ? 'block' : 'none';
+    calcular();
+  });
+
+  // ── Collapsible ────────────────────────────────────
+  document.getElementById('addBtn').addEventListener('click', function () {
+    this.classList.toggle('open');
+    document.getElementById('addContent').classList.toggle('open');
+  });
+
+  // ── Wire up all inputs ─────────────────────────────
+  ['ingreso', 'medic', 'vivienda', 'afc'].forEach(setupNumericInput);
+
+  ['declarante', 'auxilio', 'gmf', 'dependientes']
+    .forEach(id => document.getElementById(id).addEventListener('change', calcular));
+
+  document.getElementById('arl').addEventListener('change', function () {
+    document.getElementById('arlClassField').style.display = this.checked ? 'block' : 'none';
+    calcular();
+  });
+
+  document.getElementById('arlClass').addEventListener('change', calcular);
+
+  document.getElementById('ica').addEventListener('change', function () {
+    document.getElementById('icaRateField').style.display = this.checked ? 'block' : 'none';
+    calcular();
+  });
+
+  document.getElementById('icaRate').addEventListener('input', function () {
+    const v = parseFloat(this.value.replace(',', '.')) || 0;
+    document.getElementById('icaRatePct').textContent = (v / 10).toFixed(2).replace('.', ',') + '%';
+    calcular();
+  });
+
+  // ── Init ──────────────────────────────────────────
+  calcular();
+</script>
+</body>
+</html>
